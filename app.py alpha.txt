@@ -1,0 +1,213 @@
+import streamlit as st
+from groq import Groq
+import os
+
+# ---------------------------
+# Configure Page
+# ---------------------------
+
+st.set_page_config(
+    page_title="MarketMind AI",
+    page_icon="📊",
+    layout="wide"
+)
+
+# ---------------------------
+# Groq Setup
+# ---------------------------
+
+GROQ_API_KEY = st.sidebar.text_input("Enter Groq API Key", type="password")
+
+if GROQ_API_KEY:
+    client = Groq(api_key=GROQ_API_KEY)
+else:
+    st.warning("Please enter your Groq API key in the sidebar to continue.")
+    st.stop()
+
+# ---------------------------
+# Function to call Groq
+# ---------------------------
+
+def generate_ai_response(prompt):
+
+    response = client.chat.completions.create(
+        model="llama3-8b-8192",
+        messages=[
+            {"role": "user", "content": prompt}
+        ],
+        temperature=0.7,
+        max_tokens=800
+    )
+
+    return response.choices[0].message.content
+
+
+# ---------------------------
+# UI Header
+# ---------------------------
+
+st.title("📊 MarketMind")
+st.subheader("Generative AI–Powered Sales & Marketing Intelligence Platform")
+
+st.markdown("---")
+
+# ---------------------------
+# Sidebar Navigation
+# ---------------------------
+
+menu = st.sidebar.selectbox(
+    "Choose Feature",
+    [
+        "Market Analysis",
+        "Customer Insights",
+        "Campaign Generator",
+        "Sales Strategy"
+    ]
+)
+
+# =====================================================
+# 1️⃣ MARKET ANALYSIS
+# =====================================================
+
+if menu == "Market Analysis":
+
+    st.header("📈 AI Market Analysis")
+
+    product = st.text_input("Product / Service")
+    industry = st.text_input("Industry")
+
+    if st.button("Analyze Market"):
+
+        prompt = f"""
+        You are an expert market research analyst.
+
+        Analyze the market for:
+        Product: {product}
+        Industry: {industry}
+
+        Provide:
+        1. Current market trends
+        2. Top competitors
+        3. Opportunities
+        4. Potential risks
+        5. Future predictions
+        """
+
+        with st.spinner("Analyzing Market..."):
+            result = generate_ai_response(prompt)
+
+        st.success("Analysis Complete")
+        st.write(result)
+
+
+# =====================================================
+# 2️⃣ CUSTOMER INSIGHTS
+# =====================================================
+
+elif menu == "Customer Insights":
+
+    st.header("👥 Customer Insights Generator")
+
+    product = st.text_input("Product Name")
+
+    if st.button("Generate Insights"):
+
+        prompt = f"""
+        You are a customer behavior analyst.
+
+        Generate insights for product: {product}
+
+        Include:
+        - Target audience
+        - Customer demographics
+        - Pain points
+        - Buying motivations
+        - Recommended marketing message
+        """
+
+        with st.spinner("Generating Insights..."):
+            result = generate_ai_response(prompt)
+
+        st.success("Insights Generated")
+        st.write(result)
+
+
+# =====================================================
+# 3️⃣ CAMPAIGN GENERATOR
+# =====================================================
+
+elif menu == "Campaign Generator":
+
+    st.header("🚀 Marketing Campaign Generator")
+
+    product = st.text_input("Product")
+    platform = st.selectbox(
+        "Marketing Platform",
+        ["Instagram", "Facebook", "LinkedIn", "Google Ads", "Twitter"]
+    )
+
+    if st.button("Generate Campaign"):
+
+        prompt = f"""
+        Create a high-converting marketing campaign.
+
+        Product: {product}
+        Platform: {platform}
+
+        Include:
+        - Campaign slogan
+        - Marketing strategy
+        - Ad copy
+        - Social media post
+        - Call-to-action
+        """
+
+        with st.spinner("Generating Campaign..."):
+            result = generate_ai_response(prompt)
+
+        st.success("Campaign Ready")
+        st.write(result)
+
+
+# =====================================================
+# 4️⃣ SALES STRATEGY
+# =====================================================
+
+elif menu == "Sales Strategy":
+
+    st.header("💰 AI Sales Strategy Builder")
+
+    product = st.text_input("Product / Service")
+    target_market = st.text_input("Target Market")
+
+    if st.button("Generate Sales Strategy"):
+
+        prompt = f"""
+        You are a sales strategist.
+
+        Create a sales strategy for:
+
+        Product: {product}
+        Target Market: {target_market}
+
+        Include:
+        - Sales funnel
+        - Lead generation ideas
+        - Conversion strategies
+        - Pricing suggestions
+        - Growth plan
+        """
+
+        with st.spinner("Building Sales Strategy..."):
+            result = generate_ai_response(prompt)
+
+        st.success("Strategy Generated")
+        st.write(result)
+
+
+# ---------------------------
+# Footer
+# ---------------------------
+
+st.markdown("---")
+st.caption("MarketMind AI | Powered by Groq + Streamlit")
